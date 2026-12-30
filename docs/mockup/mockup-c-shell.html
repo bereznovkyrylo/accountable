@@ -1,0 +1,266 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Accountable mockup C: shell</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --font-ui: "JetBrains Mono", ui-monospace, monospace;
+  --page: #F2F0E6; --panel: #FFFFFF; --text: #10301A; --dim: #4F6B57;
+  --green: #0B7A3B; --amber: #9A5A00; --cyan: #00707A; --magenta: #A3237E; --red: #C0262D;
+  --glow: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0A0F0B; --panel: #0F1711; --text: #B6F2C2; --dim: #6B9C77;
+    --green: #33FF77; --amber: #FFB000; --cyan: #2EE6E6; --magenta: #FF6AD5; --red: #FF5C5C;
+    --glow: 0 0 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) { :root { --glow: none; } }
+* { box-sizing: border-box; }
+html, body, button, input { font-family: var(--font-ui); }
+body { margin: 0; background: var(--page); color: var(--text); font-size: 16px; }
+button { background: none; border: 0; color: inherit; font-size: inherit; padding: 0; cursor: pointer; }
+.screen { border-bottom: 1px dashed var(--dim); padding-bottom: 24px; }
+.screen-label { padding: 6px 16px; color: var(--dim); font-size: 14px; border-bottom: 1px dashed var(--dim); }
+header { display: flex; justify-content: space-between; align-items: center; padding: 14px 28px; border-bottom: 1px solid var(--dim); }
+.prompt { color: var(--dim); }
+.prompt b { color: var(--green); text-shadow: var(--glow); }
+header nav { display: flex; gap: 6px; font-size: 14px; }
+header nav a { color: var(--text); text-decoration: none; padding: 4px 8px; border: 1px solid transparent; }
+header nav a.current { background: var(--green); color: var(--page); font-weight: 700; }
+main { padding: 20px 28px 0; }
+h1 { font-size: 20px; margin: 0 0 18px; color: var(--green); text-shadow: var(--glow); }
+.box { border: 1px solid var(--dim); background: var(--panel); position: relative; padding: 18px 14px 14px; margin-top: 10px; }
+.box > .legend-title { position: absolute; top: -10px; left: 10px; background: var(--page); padding: 0 6px; font-size: 14px; font-weight: 700; color: var(--dim); }
+.row { display: grid; gap: 18px; margin-bottom: 18px; }
+.r-kpi { grid-template-columns: 1.4fr 1fr 1fr; }
+.r3 { grid-template-columns: 1fr 1fr 1fr; }
+.r2 { grid-template-columns: 1fr 1fr; }
+.big { font-size: 28px; font-weight: 700; }
+.k { font-size: 14px; color: var(--dim); }
+.num { text-align: right; white-space: nowrap; }
+.red { color: var(--red); } .dim { color: var(--dim); } .green { color: var(--green); }
+.note { color: var(--cyan); } .call { color: var(--magenta); } .email { color: var(--amber); }
+.progress { font-size: 14px; white-space: pre; }
+.stacked { display: flex; height: 22px; border: 1px solid var(--dim); margin: 10px 0 8px; }
+.stacked > div { height: 100%; border-right: 2px solid var(--panel); }
+.keys { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 14px; }
+.sw { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; }
+svg text { font-family: var(--font-ui); font-size: 12px; fill: var(--dim); white-space: pre; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; color: var(--dim); font-weight: 400; border-bottom: 1px solid var(--dim); padding: 4px 6px; }
+td { padding: 6px; border-bottom: 1px dashed var(--dim); vertical-align: top; }
+.tag { font-weight: 700; white-space: nowrap; }
+a.link { color: inherit; text-decoration: underline; text-decoration-style: dotted; }
+.pill-red { background: var(--red); color: var(--page); padding: 0 4px; font-weight: 700; }
+/* pipeline */
+.summary { display: grid; grid-template-columns: 1fr auto auto; gap: 32px; align-items: end; margin-bottom: 16px; }
+.board { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+.col { min-height: 560px; }
+.col-head { border: 1px solid var(--dim); background: var(--panel); padding: 8px 10px; font-size: 14px; margin-bottom: 10px; }
+.col-head .n { display: flex; justify-content: space-between; align-items: center; }
+.col-head .n b { padding: 0 4px; }
+.col-head .l { display: flex; justify-content: space-between; margin-top: 4px; }
+.col-head .l span:first-child { color: var(--dim); }
+.card { border: 1px solid var(--dim); background: var(--panel); margin-bottom: 10px; font-size: 14px; }
+.card .stripe { height: 4px; }
+.card .body { padding: 8px 10px; }
+.card .t { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .o { color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .v { text-align: right; font-weight: 700; margin-top: 6px; }
+.card .p { white-space: pre; color: var(--dim); }
+.card .d { display: flex; justify-content: space-between; color: var(--dim); }
+.card.late { border-color: var(--red); }
+.card .d.red { color: var(--red); }
+.empty { border: 1px dashed var(--dim); color: var(--dim); text-align: center; padding: 24px 0; font-size: 14px; }
+.b-new { background: var(--cyan); } .b-qualified { background: var(--amber); } .b-proposal { background: var(--magenta); }
+.b-negotiation { background: var(--green); } .b-lost { background: var(--red); }
+.c-new { color: var(--cyan); } .c-qualified { color: var(--amber); } .c-proposal { color: var(--magenta); }
+.c-negotiation { color: var(--green); } .c-lost { color: var(--red); }
+.inv-won { background: var(--green); color: var(--page); }
+.filter { display: flex; gap: 18px; font-size: 14px; margin-bottom: 14px; align-items: center; }
+.filter input { background: var(--panel); border: 1px solid var(--dim); color: var(--text); padding: 4px 8px; font-size: 14px; width: 260px; }
+</style>
+</head>
+<body>
+
+<section class="screen" aria-label="Dashboard">
+  <div class="screen-label">MOCKUP C / SHELL / SCREEN 1: DASHBOARD</div>
+  <header>
+    <span class="prompt"><b>accountable</b>:~/dashboard$</span>
+    <nav aria-label="Main">
+      <a href="#" class="current" aria-current="page">DASHBOARD</a>
+      <a href="#">ORGANIZATIONS</a><a href="#">CONTACTS</a><a href="#">DEALS</a><a href="#">PIPELINE</a>
+    </nav>
+  </header>
+  <main>
+    <h1>&gt; DASHBOARD</h1>
+
+    <div class="row r-kpi">
+      <div class="box"><span class="legend-title">PIPELINE</span>
+        <div style="display:flex;justify-content:space-between;align-items:end">
+          <div><div class="k">open value</div><div class="big">USD 374,500</div></div>
+          <div class="num"><div class="k">expected revenue</div><div class="big green">USD 185,750</div></div>
+        </div>
+        <div class="progress" style="margin-top:10px" aria-label="Expected revenue is 50 percent of open value">expected / open  [##########..........] 50%</div>
+      </div>
+      <div class="box"><span class="legend-title">WON, LAST 6 MONTHS</span>
+        <div class="k">deals</div><div class="big">6</div>
+        <div class="k" style="margin-top:6px">avg. deal USD 31,167</div>
+      </div>
+      <div class="box"><span class="legend-title">REVENUE WON, LAST 6 MONTHS</span>
+        <div class="k">total</div><div class="big green">USD 187,000</div>
+        <div class="k" style="margin-top:6px">best month Oct, USD 70,000</div>
+      </div>
+    </div>
+
+    <div class="box" style="margin-bottom:18px"><span class="legend-title">OPEN VALUE BY STAGE</span>
+      <div class="stacked" role="img" aria-label="Open value by stage: New 42,500; Qualified 94,000; Proposal 82,000; Negotiation 156,000">
+        <div class="b-new" style="width:11.3%"></div><div class="b-qualified" style="width:25.1%"></div>
+        <div class="b-proposal" style="width:21.9%"></div><div class="b-negotiation" style="width:41.7%"></div>
+      </div>
+      <div class="keys">
+        <span><span class="sw b-new"></span>New USD 42,500</span>
+        <span><span class="sw b-qualified"></span>Qualified USD 94,000</span>
+        <span><span class="sw b-proposal"></span>Proposal USD 82,000</span>
+        <span><span class="sw b-negotiation"></span>Negotiation USD 156,000</span>
+      </div>
+    </div>
+
+    <div class="row r3">
+      <div class="box"><span class="legend-title">REVENUE WON / MONTH (USD)</span>
+        <svg viewBox="0 0 380 190" width="100%" role="img" aria-label="Won revenue by month: Jul 24,000; Aug 15,000; Sep 0; Oct 70,000; Nov 33,000; Dec 45,000">
+          <g stroke="var(--dim)" stroke-dasharray="3 3"><line x1="40" y1="20" x2="370" y2="20" /><line x1="40" y1="70" x2="370" y2="70" /><line x1="40" y1="120" x2="370" y2="120" /></g>
+          <line x1="40" y1="170" x2="370" y2="170" stroke="var(--dim)" />
+          <text x="34" y="24" text-anchor="end">75k</text><text x="34" y="74" text-anchor="end">50k</text><text x="34" y="124" text-anchor="end">25k</text><text x="34" y="174" text-anchor="end">0</text>
+          <polyline fill="none" stroke="var(--green)" stroke-width="2" points="68,122 124,140 180,170 236,30 292,104 348,80" />
+          <g fill="var(--green)"><rect x="64" y="118" width="8" height="8" /><rect x="120" y="136" width="8" height="8" /><rect x="176" y="166" width="8" height="8" /><rect x="232" y="26" width="8" height="8" /><rect x="288" y="100" width="8" height="8" /><rect x="344" y="76" width="8" height="8" /></g>
+          <text x="68" y="186" text-anchor="middle">J</text><text x="124" y="186" text-anchor="middle">A</text><text x="180" y="186" text-anchor="middle">S</text><text x="236" y="186" text-anchor="middle">O</text><text x="292" y="186" text-anchor="middle">N</text><text x="348" y="186" text-anchor="middle">D</text>
+        </svg>
+      </div>
+      <div class="box"><span class="legend-title">DEALS WON / MONTH</span>
+        <svg viewBox="0 0 380 190" width="100%" role="img" aria-label="Deals won by month: Jul 1; Aug 1; Sep 0; Oct 2; Nov 1; Dec 1">
+          <g stroke="var(--dim)" stroke-dasharray="3 3"><line x1="40" y1="20" x2="370" y2="20" /><line x1="40" y1="95" x2="370" y2="95" /></g>
+          <line x1="40" y1="170" x2="370" y2="170" stroke="var(--dim)" />
+          <text x="34" y="24" text-anchor="end">2</text><text x="34" y="99" text-anchor="end">1</text><text x="34" y="174" text-anchor="end">0</text>
+          <g fill="var(--amber)"><rect x="52" y="95" width="32" height="75" /><rect x="108" y="95" width="32" height="75" /><rect x="220" y="20" width="32" height="150" /><rect x="276" y="95" width="32" height="75" /><rect x="332" y="95" width="32" height="75" /></g>
+          <text x="68" y="186" text-anchor="middle">J</text><text x="124" y="186" text-anchor="middle">A</text><text x="180" y="186" text-anchor="middle">S</text><text x="236" y="186" text-anchor="middle">O</text><text x="292" y="186" text-anchor="middle">N</text><text x="348" y="186" text-anchor="middle">D</text>
+        </svg>
+      </div>
+      <div class="box"><span class="legend-title">SALES FUNNEL</span>
+        <svg viewBox="0 0 380 190" width="100%" role="img" aria-label="Sales funnel: New 561,500 100%; Qualified 519,000 92%; Proposal 425,000 76%; Negotiation 343,000 61%; Won 187,000 33%">
+          <polygon points="0,6 220,6 212,36 8,36" fill="var(--cyan)" />
+          <polygon points="8,40 212,40 196,70 24,70" fill="var(--amber)" />
+          <polygon points="24,74 196,74 178,104 42,104" fill="var(--magenta)" />
+          <polygon points="42,108 178,108 150,138 70,138" fill="var(--green)" />
+          <polygon points="70,142 150,142 150,172 70,172" fill="none" stroke="var(--green)" stroke-width="2" />
+          <text x="232" y="26">NEW   100%</text><text x="232" y="60">QUAL   92%</text><text x="232" y="94">PROP   76%</text><text x="232" y="128">NEGO   61%</text><text x="232" y="162">WON    33%</text>
+          <text x="380" y="26" text-anchor="end">561.5k</text><text x="380" y="60" text-anchor="end">519k</text><text x="380" y="94" text-anchor="end">425k</text><text x="380" y="128" text-anchor="end">343k</text><text x="380" y="162" text-anchor="end">187k</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="row r2">
+      <div class="box"><span class="legend-title">FOLLOW-UPS (3 OVERDUE, 4 UPCOMING)</span>
+        <table>
+          <tr><th></th><th>due</th><th>task</th><th>on</th></tr>
+          <tr><td><button aria-label="Mark done">[ ]</button></td><td class="red" style="white-space:nowrap"><span class="pill-red">-7d</span> Dec 23</td><td>Call about budget</td><td><a class="link" href="#">Dana Reyes</a></td></tr>
+          <tr><td><button aria-label="Mark done">[ ]</button></td><td class="red" style="white-space:nowrap"><span class="pill-red">-3d</span> Dec 27</td><td>Email audit scope</td><td><a class="link" href="#">Compliance audit</a></td></tr>
+          <tr><td><button aria-label="Mark done">[ ]</button></td><td class="red" style="white-space:nowrap"><span class="pill-red">-1d</span> Dec 29</td><td>Check POS feedback</td><td><a class="link" href="#">POS rollout</a></td></tr>
+          <tr><td><button aria-label="Mark done">[ ]</button></td><td style="white-space:nowrap">today</td><td>Call about contract terms</td><td><a class="link" href="#">Marco Vega</a></td></tr>
+          <tr><td><button aria-label="Mark done">[ ]</button></td><td style="white-space:nowrap">Jan 02</td><td>Send data platform pricing</td><td><a class="link" href="#">Priya Shah</a></td></tr>
+          <tr><td><button aria-label="Mark done">[ ]</button></td><td style="white-space:nowrap">Jan 04</td><td>Book analyst demo</td><td><a class="link" href="#">Analyst seats</a></td></tr>
+          <tr><td><button aria-label="Mark done">[ ]</button></td><td style="white-space:nowrap">Jan 06</td><td>Review route planner trial</td><td><a class="link" href="#">Route planner</a></td></tr>
+        </table>
+      </div>
+      <div class="box"><span class="legend-title">RECENT ACTIVITY</span>
+        <table>
+          <tr><th>when</th><th>type</th><th>what</th></tr>
+          <tr><td class="dim">Dec 30 09:12</td><td class="tag note">NOTE</td><td>Moved from Proposal to Negotiation. <a class="link" href="#">Site expansion</a></td></tr>
+          <tr><td class="dim">Dec 29 16:40</td><td class="tag call">CALL</td><td>Budget confirmed for Q1. <a class="link" href="#">Priya Shah</a></td></tr>
+          <tr><td class="dim">Dec 29 11:05</td><td class="tag email">EMAIL</td><td>Sent revised proposal. <a class="link" href="#">POS rollout</a></td></tr>
+          <tr><td class="dim">Dec 28 15:20</td><td class="tag call">CALL</td><td>Asked for scope in writing. <a class="link" href="#">Compliance audit</a></td></tr>
+          <tr><td class="dim">Dec 27 10:00</td><td class="tag note">NOTE</td><td>Moved from New to Qualified. <a class="link" href="#">Route planner</a></td></tr>
+          <tr><td class="dim">Dec 23 14:30</td><td class="tag email">EMAIL</td><td>Shared case study. <a class="link" href="#">Dana Reyes</a></td></tr>
+          <tr><td class="dim">Dec 22 10:15</td><td class="tag call">CALL</td><td>Intro call, 3 sites. <a class="link" href="#">Lab inventory</a></td></tr>
+        </table>
+      </div>
+    </div>
+  </main>
+</section>
+
+<section class="screen" aria-label="Pipeline">
+  <div class="screen-label">MOCKUP C / SHELL / SCREEN 2: PIPELINE</div>
+  <header>
+    <span class="prompt"><b>accountable</b>:~/pipeline$</span>
+    <nav aria-label="Main">
+      <a href="#">DASHBOARD</a><a href="#">ORGANIZATIONS</a><a href="#">CONTACTS</a><a href="#">DEALS</a>
+      <a href="#" class="current" aria-current="page">PIPELINE</a>
+    </nav>
+  </header>
+  <main>
+    <h1>&gt; PIPELINE</h1>
+    <div class="summary">
+      <div>
+        <div class="k">open value by stage</div>
+        <div class="stacked" style="margin-bottom:0" role="img" aria-label="Open value by stage: New 42,500; Qualified 94,000; Proposal 82,000; Negotiation 156,000">
+          <div class="b-new" style="width:11.3%"></div><div class="b-qualified" style="width:25.1%"></div>
+          <div class="b-proposal" style="width:21.9%"></div><div class="b-negotiation" style="width:41.7%"></div>
+        </div>
+      </div>
+      <div class="num"><div class="k">pipeline value</div><div class="big">USD 374,500</div></div>
+      <div class="num"><div class="k">expected revenue</div><div class="big green">USD 185,750</div></div>
+    </div>
+    <div class="board">
+      <div class="col">
+        <div class="col-head"><div class="n"><b class="c-new">NEW 3</b><button aria-label="Add deal in New">[ + ]</button></div>
+          <div class="l"><span>total</span><span>USD 42,500</span></div><div class="l"><span>exp.</span><span>USD 4,250</span></div></div>
+        <div class="card"><div class="stripe b-new"></div><div class="body"><div class="t">Fleet tracking</div><div class="o">Atlas Freight</div><div class="v">USD 12,000</div><div class="p">[#.........] 10%</div><div class="d"><span>close</span><span>2027-02-15</span></div></div></div>
+        <div class="card"><div class="stripe b-new"></div><div class="body"><div class="t">Lab inventory</div><div class="o">Orbit Labs</div><div class="v">USD 8,500</div><div class="p">[#.........] 10%</div><div class="d"><span>close</span><span>2027-03-31</span></div></div></div>
+        <div class="card"><div class="stripe b-new"></div><div class="body"><div class="t">Analyst seats</div><div class="o">Kestrel Analytics</div><div class="v">USD 22,000</div><div class="p">[#.........] 10%</div><div class="d"><span>close</span><span>2027-04-10</span></div></div></div>
+      </div>
+      <div class="col">
+        <div class="col-head"><div class="n"><b class="c-qualified">QUALIFIED 3</b><button aria-label="Add deal in Qualified">[ + ]</button></div>
+          <div class="l"><span>total</span><span>USD 94,000</span></div><div class="l"><span>exp.</span><span>USD 23,500</span></div></div>
+        <div class="card"><div class="stripe b-qualified"></div><div class="body"><div class="t">Data platform</div><div class="o">Northwind Traders</div><div class="v">USD 48,000</div><div class="p">[##........] 25%</div><div class="d"><span>close</span><span>2027-02-28</span></div></div></div>
+        <div class="card late"><div class="stripe b-qualified"></div><div class="body"><div class="t">Patient CRM</div><div class="o">Harbor Health</div><div class="v">USD 30,000</div><div class="p">[##........] 25%</div><div class="d red"><span>[LATE]</span><span>2026-12-18</span></div></div></div>
+        <div class="card"><div class="stripe b-qualified"></div><div class="body"><div class="t">Route planner</div><div class="o">Atlas Freight</div><div class="v">USD 16,000</div><div class="p">[##........] 25%</div><div class="d"><span>close</span><span>2027-01-31</span></div></div></div>
+      </div>
+      <div class="col">
+        <div class="col-head"><div class="n"><b class="c-proposal">PROPOSAL 2</b><button aria-label="Add deal in Proposal">[ + ]</button></div>
+          <div class="l"><span>total</span><span>USD 82,000</span></div><div class="l"><span>exp.</span><span>USD 41,000</span></div></div>
+        <div class="card"><div class="stripe b-proposal"></div><div class="body"><div class="t">POS rollout</div><div class="o">Summit Retail</div><div class="v">USD 64,000</div><div class="p">[#####.....] 50%</div><div class="d"><span>close</span><span>2027-01-20</span></div></div></div>
+        <div class="card late"><div class="stripe b-proposal"></div><div class="body"><div class="t">Support plan</div><div class="o">Orbit Labs</div><div class="v">USD 18,000</div><div class="p">[#####.....] 50%</div><div class="d red"><span>[LATE]</span><span>2026-12-22</span></div></div></div>
+      </div>
+      <div class="col">
+        <div class="col-head"><div class="n"><b class="c-negotiation">NEGOTIATION 2</b><button aria-label="Add deal in Negotiation">[ + ]</button></div>
+          <div class="l"><span>total</span><span>USD 156,000</span></div><div class="l"><span>exp.</span><span>USD 117,000</span></div></div>
+        <div class="card"><div class="stripe b-negotiation"></div><div class="body"><div class="t">Site expansion</div><div class="o">Vega Energy</div><div class="v">USD 120,000</div><div class="p">[#######...] 75%</div><div class="d"><span>close</span><span>2027-01-15</span></div></div></div>
+        <div class="card late"><div class="stripe b-negotiation"></div><div class="body"><div class="t">Compliance audit</div><div class="o">Clearwater Bank</div><div class="v">USD 36,000</div><div class="p">[#######...] 75%</div><div class="d red"><span>[LATE]</span><span>2026-12-28</span></div></div></div>
+      </div>
+      <div class="col">
+        <div class="col-head inv-won"><div class="n"><b>WON 6</b><button aria-label="Add deal in Won">[ + ]</button></div>
+          <div class="l"><span style="color:inherit">total</span><span>USD 187,000</span></div><div class="l"><span style="color:inherit">exp.</span><span>USD 187,000</span></div></div>
+        <div class="card"><div class="stripe" style="background:var(--green)"></div><div class="body"><div class="t">Kiosks</div><div class="o">Summit Retail</div><div class="v">USD 45,000</div><div class="d"><span>closed</span><span>2026-12-09</span></div></div></div>
+        <div class="card"><div class="stripe" style="background:var(--green)"></div><div class="body"><div class="t">Phase 1</div><div class="o">Harbor Health</div><div class="v">USD 33,000</div><div class="d"><span>closed</span><span>2026-11-12</span></div></div></div>
+        <div class="card"><div class="stripe" style="background:var(--green)"></div><div class="body"><div class="t">Training</div><div class="o">Kestrel Analytics</div><div class="v">USD 18,000</div><div class="d"><span>closed</span><span>2026-10-27</span></div></div></div>
+        <div class="card"><div class="stripe" style="background:var(--green)"></div><div class="body"><div class="t">Pilot</div><div class="o">Northwind Traders</div><div class="v">USD 52,000</div><div class="d"><span>closed</span><span>2026-10-03</span></div></div></div>
+        <div class="card"><div class="stripe" style="background:var(--green)"></div><div class="body"><div class="t">Driver app</div><div class="o">Atlas Freight</div><div class="v">USD 15,000</div><div class="d"><span>closed</span><span>2026-08-22</span></div></div></div>
+        <div class="card"><div class="stripe" style="background:var(--green)"></div><div class="body"><div class="t">Branch portal</div><div class="o">Clearwater Bank</div><div class="v">USD 24,000</div><div class="d"><span>closed</span><span>2026-07-14</span></div></div></div>
+      </div>
+      <div class="col">
+        <div class="col-head"><div class="n"><b class="c-lost">LOST 2</b><button aria-label="Add deal in Lost">[ + ]</button></div>
+          <div class="l"><span>total</span><span>USD 37,000</span></div><div class="l"><span>exp.</span><span>USD 0</span></div></div>
+        <div class="card"><div class="stripe b-lost"></div><div class="body"><div class="t">Data warehouse</div><div class="o">Orbit Labs</div><div class="v">USD 9,000</div><div class="d"><span>closed</span><span>2026-11-30</span></div></div></div>
+        <div class="card"><div class="stripe b-lost"></div><div class="body"><div class="t">Smart meters</div><div class="o">Vega Energy</div><div class="v">USD 28,000</div><div class="d"><span>closed</span><span>2026-09-16</span></div></div></div>
+      </div>
+    </div>
+  </main>
+</section>
+</body>
+</html>

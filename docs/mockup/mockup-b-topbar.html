@@ -1,0 +1,273 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Accountable mockup B: top bar, dense</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --font-ui: "JetBrains Mono", ui-monospace, monospace;
+  --page: #F2F0E6; --panel: #FFFFFF; --text: #10301A; --dim: #4F6B57;
+  --green: #0B7A3B; --amber: #9A5A00; --cyan: #00707A; --magenta: #A3237E; --red: #C0262D;
+  --glow: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0A0F0B; --panel: #0F1711; --text: #B6F2C2; --dim: #6B9C77;
+    --green: #33FF77; --amber: #FFB000; --cyan: #2EE6E6; --magenta: #FF6AD5; --red: #FF5C5C;
+    --glow: 0 0 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) { :root { --glow: none; } .caret { animation: none !important; } }
+* { box-sizing: border-box; }
+html, body, button, input { font-family: var(--font-ui); }
+body { margin: 0; background: var(--page); color: var(--text); font-size: 16px; }
+button { background: none; border: 0; color: inherit; font-size: inherit; padding: 0; cursor: pointer; }
+.screen { border-bottom: 1px dashed var(--dim); display: flex; flex-direction: column; }
+.screen-label { padding: 6px 16px; color: var(--dim); font-size: 14px; border-bottom: 1px dashed var(--dim); }
+header { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--dim); padding: 0 24px; background: var(--panel); }
+.brand { font-weight: 700; color: var(--green); text-shadow: var(--glow); margin-right: 28px; padding: 12px 0; }
+header a { padding: 12px 14px; color: var(--text); text-decoration: none; font-size: 14px; }
+header a .key { color: var(--dim); }
+header a.current { background: var(--green); color: var(--page); font-weight: 700; }
+header a.current .key { color: var(--page); }
+header .right { margin-left: auto; font-size: 14px; color: var(--dim); }
+main { padding: 20px 24px; flex: 1; }
+.title-row { display: flex; align-items: baseline; gap: 24px; margin-bottom: 16px; }
+h1 { font-size: 20px; margin: 0; color: var(--green); text-shadow: var(--glow); }
+.caret { display: inline-block; width: 10px; height: 18px; background: var(--green); vertical-align: -3px; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+h2 { font-size: 14px; margin: 0; padding: 8px 12px; border-bottom: 1px solid var(--dim); font-weight: 700; display: flex; justify-content: space-between; }
+h2 .dim { font-weight: 400; }
+.panel { background: var(--panel); border: 1px solid var(--dim); }
+.pad { padding: 12px; }
+.layout { display: grid; grid-template-columns: 460px 1fr; gap: 16px; }
+.stack { display: flex; flex-direction: column; gap: 16px; }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--dim); background: var(--panel); }
+.kpis > div { padding: 12px; border-right: 1px dashed var(--dim); }
+.kpis > div:last-child { border-right: 0; }
+.kpis .k { font-size: 14px; color: var(--dim); }
+.kpis .v { font-size: 20px; font-weight: 700; text-align: right; margin-top: 6px; }
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; color: var(--dim); font-weight: 400; padding: 6px 12px; border-bottom: 1px solid var(--dim); }
+td { padding: 7px 12px; border-bottom: 1px dashed var(--dim); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+.num { text-align: right; white-space: nowrap; }
+.nowrap { white-space: nowrap; }
+.red { color: var(--red); } .dim { color: var(--dim); } .green { color: var(--green); }
+.note { color: var(--cyan); } .call { color: var(--magenta); } .email { color: var(--amber); }
+.tag { font-weight: 700; }
+a.link { color: inherit; text-decoration: underline; text-decoration-style: dotted; }
+tr.section td { font-weight: 700; padding-top: 10px; }
+tr.focus td { background: var(--green); color: var(--page); }
+tr.focus td.red { color: var(--page); }
+svg text { font-family: var(--font-ui); font-size: 12px; fill: var(--dim); white-space: pre; }
+.legend { display: flex; gap: 20px; font-size: 14px; padding: 0 12px 10px; }
+.sw { display: inline-block; width: 12px; height: 12px; vertical-align: -1px; margin-right: 6px; }
+.s-new { color: var(--cyan); } .s-qualified { color: var(--amber); } .s-proposal { color: var(--magenta); }
+.s-negotiation { color: var(--green); } .s-lost { color: var(--red); }
+.s-won { background: var(--green); color: var(--page); padding: 0 4px; }
+/* pipeline */
+.board { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border: 1px solid var(--dim); background: var(--panel); }
+.col { border-right: 1px solid var(--dim); min-height: 560px; display: flex; flex-direction: column; }
+.col:last-child { border-right: 0; }
+.col-head { padding: 10px; border-bottom: 1px solid var(--dim); font-size: 14px; }
+.col-head .top { display: flex; justify-content: space-between; font-weight: 700; }
+.col-head .tot { display: flex; justify-content: space-between; margin-top: 6px; }
+.col-head .exp { display: flex; justify-content: space-between; color: var(--dim); }
+.row { padding: 8px 10px; border-bottom: 1px dashed var(--dim); font-size: 14px; }
+.row .a { display: flex; justify-content: space-between; gap: 8px; }
+.row .a .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; min-width: 0; }
+.row .a span:last-child, .row .b span:last-child { white-space: nowrap; flex-shrink: 0; }
+.row .b { display: flex; justify-content: space-between; color: var(--dim); gap: 8px; }
+.row .b span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.row.focus { outline: 2px solid var(--green); outline-offset: -2px; }
+.row.late .b span:last-child { color: var(--red); }
+.add { margin-top: auto; padding: 10px; font-size: 14px; color: var(--dim); }
+.statusline { display: flex; gap: 24px; padding: 6px 24px; border-top: 1px solid var(--dim); background: var(--panel); font-size: 14px; }
+.statusline .ok { color: var(--green); }
+.toast { border: 1px solid var(--red); color: var(--red); padding: 8px 12px; font-size: 14px; margin-bottom: 12px; display: flex; justify-content: space-between; background: var(--panel); }
+</style>
+</head>
+<body>
+
+<section class="screen" aria-label="Dashboard">
+  <div class="screen-label">MOCKUP B / TOP BAR, WORK FIRST / SCREEN 1: DASHBOARD</div>
+  <header>
+    <span class="brand">ACCOUNTABLE</span>
+    <nav aria-label="Main" style="display:flex">
+      <a href="#" class="current" aria-current="page"><span class="key">1</span> DASHBOARD</a>
+      <a href="#"><span class="key">2</span> ORGANIZATIONS</a>
+      <a href="#"><span class="key">3</span> CONTACTS</a>
+      <a href="#"><span class="key">4</span> DEALS</a>
+      <a href="#"><span class="key">5</span> PIPELINE</a>
+    </nav>
+    <span class="right">Wed 2026-12-30</span>
+  </header>
+  <main>
+    <div class="title-row"><h1>&gt; DASHBOARD <span class="caret" aria-hidden="true"></span></h1><span class="dim" style="font-size:14px">3 follow-ups overdue, 1 due today</span></div>
+    <div class="layout">
+      <div class="stack">
+        <div class="panel">
+          <h2><span>FOLLOW-UPS</span><span class="dim">7 open</span></h2>
+          <table>
+            <tr class="section"><td colspan="3" class="red">OVERDUE</td></tr>
+            <tr class="focus"><td><button aria-label="Mark done">[ ]</button></td><td>Call about budget<br /><a class="link" href="#">Dana Reyes</a></td><td class="num red">7 d late</td></tr>
+            <tr><td><button aria-label="Mark done">[ ]</button></td><td>Email audit scope<br /><a class="link" href="#">Clearwater Bank - Compliance audit</a></td><td class="num red">3 d late</td></tr>
+            <tr><td><button aria-label="Mark done">[ ]</button></td><td>Check POS feedback<br /><a class="link" href="#">Summit Retail - POS rollout</a></td><td class="num red">1 d late</td></tr>
+            <tr class="section"><td colspan="3">UPCOMING, NEXT 7 DAYS</td></tr>
+            <tr><td><button aria-label="Mark done">[ ]</button></td><td>Call about contract terms<br /><a class="link" href="#">Marco Vega</a></td><td class="num">today</td></tr>
+            <tr><td><button aria-label="Mark done">[ ]</button></td><td>Send data platform pricing<br /><a class="link" href="#">Priya Shah</a></td><td class="num">Jan 02</td></tr>
+            <tr><td><button aria-label="Mark done">[ ]</button></td><td>Book analyst demo<br /><a class="link" href="#">Kestrel Analytics - Analyst seats</a></td><td class="num">Jan 04</td></tr>
+            <tr><td><button aria-label="Mark done">[ ]</button></td><td>Review route planner trial<br /><a class="link" href="#">Atlas Freight - Route planner</a></td><td class="num">Jan 06</td></tr>
+          </table>
+        </div>
+        <div class="panel">
+          <h2><span>RECENT ACTIVITY</span><span class="dim">latest 10</span></h2>
+          <table>
+            <tr><td class="dim nowrap">Dec 30</td><td class="tag note">NOTE</td><td>Moved from Proposal to Negotiation. <a class="link" href="#">Site expansion</a></td></tr>
+            <tr><td class="dim nowrap">Dec 29</td><td class="tag call">CALL</td><td>Budget confirmed for Q1. <a class="link" href="#">Priya Shah</a></td></tr>
+            <tr><td class="dim nowrap">Dec 29</td><td class="tag email">EMAIL</td><td>Sent revised proposal. <a class="link" href="#">POS rollout</a></td></tr>
+            <tr><td class="dim nowrap">Dec 28</td><td class="tag call">CALL</td><td>Asked for scope in writing. <a class="link" href="#">Compliance audit</a></td></tr>
+            <tr><td class="dim nowrap">Dec 27</td><td class="tag note">NOTE</td><td>Moved from New to Qualified. <a class="link" href="#">Route planner</a></td></tr>
+            <tr><td class="dim nowrap">Dec 23</td><td class="tag email">EMAIL</td><td>Shared case study. <a class="link" href="#">Dana Reyes</a></td></tr>
+            <tr><td class="dim nowrap">Dec 22</td><td class="tag call">CALL</td><td>Intro call, 3 sites. <a class="link" href="#">Lab inventory</a></td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="kpis">
+          <div><div class="k">PIPELINE VALUE</div><div class="v">USD 374,500</div></div>
+          <div><div class="k">EXPECTED REVENUE</div><div class="v">USD 185,750</div></div>
+          <div><div class="k">WON, 6 MONTHS</div><div class="v green">6 deals</div></div>
+          <div><div class="k">REVENUE WON, 6 MONTHS</div><div class="v green">USD 187,000</div></div>
+        </div>
+
+        <div class="panel">
+          <h2><span>WON BY MONTH</span><span class="dim">Jul to Dec 2026</span></h2>
+          <div class="legend"><span><span class="sw" style="background:var(--green)"></span>revenue (USD, left)</span><span><span class="sw" style="background:var(--amber)"></span>deals (count, right)</span></div>
+          <svg viewBox="0 0 860 210" width="100%" role="img" aria-label="Won by month. Revenue: Jul 24,000; Aug 15,000; Sep 0; Oct 70,000; Nov 33,000; Dec 45,000. Deals: 1, 1, 0, 2, 1, 1">
+            <g stroke="var(--dim)" stroke-dasharray="3 3"><line x1="60" y1="20" x2="800" y2="20" /><line x1="60" y1="70" x2="800" y2="70" /><line x1="60" y1="120" x2="800" y2="120" /></g>
+            <line x1="60" y1="170" x2="800" y2="170" stroke="var(--dim)" />
+            <text x="52" y="24" text-anchor="end">75k</text><text x="52" y="74" text-anchor="end">50k</text><text x="52" y="124" text-anchor="end">25k</text><text x="52" y="174" text-anchor="end">0</text>
+            <text x="808" y="24">3</text><text x="808" y="74">2</text><text x="808" y="124">1</text><text x="808" y="174">0</text>
+            <g fill="var(--amber)">
+              <rect x="105" y="120" width="30" height="50" /><rect x="228" y="120" width="30" height="50" />
+              <rect x="474" y="70" width="30" height="100" /><rect x="597" y="120" width="30" height="50" /><rect x="720" y="120" width="30" height="50" />
+            </g>
+            <polyline fill="none" stroke="var(--green)" stroke-width="2" points="120,122 243,140 366,170 489,30 612,104 735,80" />
+            <g fill="var(--green)"><rect x="116" y="118" width="8" height="8" /><rect x="239" y="136" width="8" height="8" /><rect x="362" y="166" width="8" height="8" /><rect x="485" y="26" width="8" height="8" /><rect x="608" y="100" width="8" height="8" /><rect x="731" y="76" width="8" height="8" /></g>
+            <text x="120" y="194" text-anchor="middle">JUL</text><text x="243" y="194" text-anchor="middle">AUG</text><text x="366" y="194" text-anchor="middle">SEP</text>
+            <text x="489" y="194" text-anchor="middle">OCT</text><text x="612" y="194" text-anchor="middle">NOV</text><text x="735" y="194" text-anchor="middle">DEC</text>
+          </svg>
+        </div>
+
+        <div class="g2">
+          <div class="panel">
+            <h2><span>OPEN VALUE BY STAGE</span><span class="dim">USD</span></h2>
+            <table>
+              <tr><th>stage</th><th style="width:45%"></th><th class="num">value</th><th class="num">deals</th></tr>
+              <tr><td class="s-new">New</td><td><div style="height:12px;width:27%;background:var(--cyan)"></div></td><td class="num">42,500</td><td class="num">3</td></tr>
+              <tr><td class="s-qualified">Qualified</td><td><div style="height:12px;width:60%;background:var(--amber)"></div></td><td class="num">94,000</td><td class="num">3</td></tr>
+              <tr><td class="s-proposal">Proposal</td><td><div style="height:12px;width:53%;background:var(--magenta)"></div></td><td class="num">82,000</td><td class="num">2</td></tr>
+              <tr><td class="s-negotiation">Negotiation</td><td><div style="height:12px;width:100%;background:var(--green)"></div></td><td class="num">156,000</td><td class="num">2</td></tr>
+            </table>
+          </div>
+          <div class="panel">
+            <h2><span>SALES FUNNEL</span><span class="dim">% of New</span></h2>
+            <table>
+              <tr><th>reached</th><th style="width:40%"></th><th class="num">USD</th><th class="num">%</th></tr>
+              <tr><td class="s-new">New</td><td><div style="height:12px;width:100%;background:var(--cyan)"></div></td><td class="num">561,500</td><td class="num">100</td></tr>
+              <tr><td class="s-qualified">Qualified</td><td><div style="height:12px;width:92%;background:var(--amber)"></div></td><td class="num">519,000</td><td class="num">92</td></tr>
+              <tr><td class="s-proposal">Proposal</td><td><div style="height:12px;width:76%;background:var(--magenta)"></div></td><td class="num">425,000</td><td class="num">76</td></tr>
+              <tr><td class="s-negotiation">Negotiation</td><td><div style="height:12px;width:61%;background:var(--green)"></div></td><td class="num">343,000</td><td class="num">61</td></tr>
+              <tr><td class="green">Won</td><td><div style="height:12px;width:33%;border:2px solid var(--green)"></div></td><td class="num">187,000</td><td class="num">33</td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <div class="statusline"><span class="ok">[ OK ] all changes saved</span><span class="dim">1-5 switch section</span><span class="dim">j/k move</span><span class="dim">x mark done</span></div>
+</section>
+
+<section class="screen" aria-label="Pipeline">
+  <div class="screen-label">MOCKUP B / TOP BAR, WORK FIRST / SCREEN 2: PIPELINE (save failed, card rolled back; card "Site expansion" has keyboard focus)</div>
+  <header>
+    <span class="brand">ACCOUNTABLE</span>
+    <nav aria-label="Main" style="display:flex">
+      <a href="#"><span class="key">1</span> DASHBOARD</a>
+      <a href="#"><span class="key">2</span> ORGANIZATIONS</a>
+      <a href="#"><span class="key">3</span> CONTACTS</a>
+      <a href="#"><span class="key">4</span> DEALS</a>
+      <a href="#" class="current" aria-current="page"><span class="key">5</span> PIPELINE</a>
+    </nav>
+    <span class="right">Wed 2026-12-30</span>
+  </header>
+  <main>
+    <div class="title-row">
+      <h1>&gt; PIPELINE</h1>
+      <span>open <strong>USD 374,500</strong></span>
+      <span>expected <strong>USD 185,750</strong></span>
+      <span class="dim" style="font-size:14px;margin-left:auto">10 open deals, 3 late</span>
+    </div>
+    <div class="toast" role="alert"><span>[FAIL] Could not move "Lab inventory" to Qualified. The card is back in New.</span><button>[ Retry ]</button></div>
+    <div class="board">
+      <div class="col">
+        <div class="col-head"><div class="top"><span class="s-new">NEW</span><span class="dim">3</span></div>
+          <div class="tot"><span class="dim">total</span><span>USD 42,500</span></div><div class="exp"><span>exp.</span><span>USD 4,250</span></div></div>
+        <div class="row"><div class="a"><span class="t">Fleet tracking</span><span>USD 12,000</span></div><div class="b"><span>Atlas Freight</span><span>10% Feb 15</span></div></div>
+        <div class="row"><div class="a"><span class="t">Lab inventory</span><span>USD 8,500</span></div><div class="b"><span>Orbit Labs</span><span>10% Mar 31</span></div></div>
+        <div class="row"><div class="a"><span class="t">Analyst seats</span><span>USD 22,000</span></div><div class="b"><span>Kestrel Analytics</span><span>10% Apr 10</span></div></div>
+        <button class="add">[ + Add deal ]</button>
+      </div>
+      <div class="col">
+        <div class="col-head"><div class="top"><span class="s-qualified">QUALIFIED</span><span class="dim">3</span></div>
+          <div class="tot"><span class="dim">total</span><span>USD 94,000</span></div><div class="exp"><span>exp.</span><span>USD 23,500</span></div></div>
+        <div class="row"><div class="a"><span class="t">Data platform</span><span>USD 48,000</span></div><div class="b"><span>Northwind Traders</span><span>25% Feb 28</span></div></div>
+        <div class="row late"><div class="a"><span class="t">Patient CRM</span><span>USD 30,000</span></div><div class="b"><span>Harbor Health</span><span>[LATE] Dec 18</span></div></div>
+        <div class="row"><div class="a"><span class="t">Route planner</span><span>USD 16,000</span></div><div class="b"><span>Atlas Freight</span><span>25% Jan 31</span></div></div>
+        <button class="add">[ + Add deal ]</button>
+      </div>
+      <div class="col">
+        <div class="col-head"><div class="top"><span class="s-proposal">PROPOSAL</span><span class="dim">2</span></div>
+          <div class="tot"><span class="dim">total</span><span>USD 82,000</span></div><div class="exp"><span>exp.</span><span>USD 41,000</span></div></div>
+        <div class="row"><div class="a"><span class="t">POS rollout</span><span>USD 64,000</span></div><div class="b"><span>Summit Retail</span><span>50% Jan 20</span></div></div>
+        <div class="row late"><div class="a"><span class="t">Support plan</span><span>USD 18,000</span></div><div class="b"><span>Orbit Labs</span><span>[LATE] Dec 22</span></div></div>
+        <button class="add">[ + Add deal ]</button>
+      </div>
+      <div class="col">
+        <div class="col-head"><div class="top"><span class="s-negotiation">NEGOTIATION</span><span class="dim">2</span></div>
+          <div class="tot"><span class="dim">total</span><span>USD 156,000</span></div><div class="exp"><span>exp.</span><span>USD 117,000</span></div></div>
+        <div class="row focus"><div class="a"><span class="t">&gt; Site expansion</span><span>USD 120,000</span></div><div class="b"><span>Vega Energy</span><span>75% Jan 15</span></div></div>
+        <div class="row late"><div class="a"><span class="t">Compliance audit</span><span>USD 36,000</span></div><div class="b"><span>Clearwater Bank</span><span>[LATE] Dec 28</span></div></div>
+        <button class="add">[ + Add deal ]</button>
+      </div>
+      <div class="col">
+        <div class="col-head"><div class="top"><span class="s-won">WON</span><span class="dim">6</span></div>
+          <div class="tot"><span class="dim">total</span><span>USD 187,000</span></div><div class="exp"><span>exp.</span><span>USD 187,000</span></div></div>
+        <div class="row"><div class="a"><span class="t">Kiosks</span><span>USD 45,000</span></div><div class="b"><span>Summit Retail</span><span>Dec 09</span></div></div>
+        <div class="row"><div class="a"><span class="t">Phase 1</span><span>USD 33,000</span></div><div class="b"><span>Harbor Health</span><span>Nov 12</span></div></div>
+        <div class="row"><div class="a"><span class="t">Training</span><span>USD 18,000</span></div><div class="b"><span>Kestrel Analytics</span><span>Oct 27</span></div></div>
+        <div class="row"><div class="a"><span class="t">Pilot</span><span>USD 52,000</span></div><div class="b"><span>Northwind Traders</span><span>Oct 03</span></div></div>
+        <div class="row"><div class="a"><span class="t">Driver app</span><span>USD 15,000</span></div><div class="b"><span>Atlas Freight</span><span>Aug 22</span></div></div>
+        <div class="row"><div class="a"><span class="t">Branch portal</span><span>USD 24,000</span></div><div class="b"><span>Clearwater Bank</span><span>Jul 14</span></div></div>
+        <button class="add">[ + Add deal ]</button>
+      </div>
+      <div class="col">
+        <div class="col-head"><div class="top"><span class="s-lost">LOST</span><span class="dim">2</span></div>
+          <div class="tot"><span class="dim">total</span><span>USD 37,000</span></div><div class="exp"><span>exp.</span><span>USD 0</span></div></div>
+        <div class="row"><div class="a"><span class="t">Data warehouse</span><span>USD 9,000</span></div><div class="b"><span>Orbit Labs</span><span>Nov 30</span></div></div>
+        <div class="row"><div class="a"><span class="t">Smart meters</span><span>USD 28,000</span></div><div class="b"><span>Vega Energy</span><span>Sep 16</span></div></div>
+        <button class="add">[ + Add deal ]</button>
+      </div>
+    </div>
+  </main>
+  <div class="statusline"><span class="red">[FAIL] last move not saved</span><span class="dim">Space pick up</span><span class="dim">arrows move</span><span class="dim">Space drop</span><span class="dim">Esc cancel</span></div>
+</section>
+</body>
+</html>
